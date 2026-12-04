@@ -1,0 +1,32 @@
+# Java / Maven
+# Los scripts mvnw / mvnw.cmd y .mvn/ SI se versionan: son el Maven Wrapper.
+backend/target/
+*.class
+*.jar
+*.war
+
+# Node
+node_modules/
+frontend/dist/
+frontend/.vite/
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Entorno: los .env.example si se versionan, los .env reales no
+.env
+.env.local
+.env.*.local
+
+# IDE
+.idea/
+*.iml
+.vscode/*
+!.vscode/extensions.json
+.classpath
+.project
+.settings/
+
+# Sistema operativo
+.DS_Store
+Thumbs.db

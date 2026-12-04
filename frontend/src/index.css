@@ -1,0 +1,68 @@
+@import 'tailwindcss';
+
+/*
+  Tailwind v4 se configura desde CSS: no hay tailwind.config.js. Los tokens propios se
+  declaran aqui con @theme y quedan disponibles como utilidades (bg-brand, text-brand...).
+*/
+@theme {
+  /* Verde azulado: limpio y legible en claro y en oscuro. */
+  --color-brand: oklch(0.52 0.11 195);
+  --color-brand-dark: oklch(0.44 0.1 195);
+}
+
+/*
+  Impresion (hoja de firmas): fuera navegacion y botones, fondo blanco y texto negro
+  aunque el sistema este en modo oscuro.
+*/
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body,
+  #root {
+    background: white !important;
+    color: black !important;
+  }
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+}
+
+/*
+  color-scheme hace que los controles nativos (checkbox, barras de scroll, autocompletado
+  del navegador) sigan el tema del sistema. Sin esto quedan en claro sobre fondo oscuro.
+*/
+:root {
+  color-scheme: light dark;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+/*
+  Color de texto base explicito en los dos temas: si se deja al valor por defecto del
+  navegador, cualquier elemento sin clase de color hereda negro y desaparece en oscuro.
+*/
+body {
+  margin: 0;
+  background-color: var(--color-slate-50);
+  color: var(--color-slate-900);
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+@media (prefers-color-scheme: dark) {
+  body {
+    background-color: var(--color-slate-950);
+    color: var(--color-slate-100);
+  }
+}

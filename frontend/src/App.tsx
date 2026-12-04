@@ -1,6 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 
-import { AdminRoute, ProtectedRoute } from '@/auth/ProtectedRoute'
+import { AdminRoute, OperarioRoute, ProtectedRoute } from '@/auth/ProtectedRoute'
 import { useAuth } from '@/auth/useAuth'
 import { AppLayout } from '@/components/AppLayout'
 import { ClienteDetailPage } from '@/pages/clientes/ClienteDetailPage'
@@ -38,7 +38,9 @@ export function App() {
         <Route element={<AppLayout />}>
           <Route path="/" element={<Home />} />
           <Route path="/cuenta" element={<CuentaPage />} />
-          <Route path="/mi-jornada" element={<MiJornadaPage />} />
+          <Route element={<OperarioRoute />}>
+            <Route path="/mi-jornada" element={<MiJornadaPage />} />
+          </Route>
 
           <Route element={<AdminRoute />}>
             <Route path="/partes" element={<PartesPage />} />

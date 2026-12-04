@@ -37,4 +37,9 @@ export const queryKeys = {
     all: ['partes'] as const,
     search: (filters: ParteFilters) => ['partes', 'search', filters] as const,
   },
+  jornada: {
+    all: ['jornada'] as const,
+    partes: (fecha: string) => ['jornada', 'partes', fecha] as const,
+    llaves: ['jornada', 'llaves'] as const,
+  },
 } as const

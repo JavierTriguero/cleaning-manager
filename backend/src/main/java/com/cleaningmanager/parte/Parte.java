@@ -112,6 +112,59 @@ public class Parte extends AuditedEntity {
         this.incidencia = incidencia;
     }
 
+    // --- Acciones del operario desde el movil ---------------------------------------------
+    // Son transiciones con reglas propias: no se fichan partes cerrados ni cancelados.
+
+    /** El operario llega al sitio: el parte pasa a EN_CURSO con la hora de entrada. */
+    public void iniciar(LocalTime ahora) {
+        if (estado != EstadoParte.PENDIENTE) {
+            throw new BusinessRuleException("Este parte ya esta " + estado.name().toLowerCase().replace('_', ' '));
+        }
+        this.estado = EstadoParte.EN_CURSO;
+        this.horaInicioReal = ahora;
+    }
+
+    /**
+     * El operario termina. Si olvido pulsar "Empezar", puede indicar a que hora llego; si no
+     * lo indica, la entrada queda vacia y la oficina la completa.
+     */
+    public void finalizar(LocalTime ahora, String trabajosRealizados, LocalTime inicioOlvidado) {
+        exigirAbierto();
+        if (estado == EstadoParte.PENDIENTE && inicioOlvidado != null) {
+            this.horaInicioReal = inicioOlvidado;
+        }
+        if (horaInicioReal != null && ahora.isBefore(horaInicioReal)) {
+            throw new BusinessRuleException("La hora de salida no puede ser anterior a la de entrada");
+        }
+        this.estado = EstadoParte.REALIZADO;
+        this.horaFinReal = ahora;
+        this.trabajosRealizados = trabajosRealizados;
+    }
+
+    /** Algo impide hacer el trabajo (o hacerlo entero): la oficina lo vera marcado. */
+    public void reportarIncidencia(LocalTime ahora, String descripcion) {
+        exigirAbierto();
+        if (descripcion == null) {
+            throw new BusinessRuleException("Describe la incidencia");
+        }
+        if (estado == EstadoParte.EN_CURSO) {
+            this.horaFinReal = ahora;
+        }
+        this.estado = EstadoParte.INCIDENCIA;
+        this.incidencia = descripcion;
+    }
+
+    private void exigirAbierto() {
+        if (estado != EstadoParte.PENDIENTE && estado != EstadoParte.EN_CURSO) {
+            throw new BusinessRuleException("Este parte ya esta cerrado");
+        }
+    }
+
+    /** True si el parte esta asignado al empleado con esa cuenta de usuario. */
+    public boolean esDe(Long userId) {
+        return empleado != null && empleado.getUser() != null && empleado.getUser().getId().equals(userId);
+    }
+
     public boolean esRecurrente() {
         return contratoLineaId != null;
     }

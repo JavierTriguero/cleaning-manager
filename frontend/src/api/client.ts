@@ -51,21 +51,18 @@ interface RequestOptions {
 export async function apiFetch<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const { method = 'GET', body, anonymous = false, signal } = options
 
-  const headers = new Headers()
-  if (body !== undefined) {
+  // Un FormData (subida de ficheros) se envia tal cual: el navegador pone el Content-Type
+  // multipart con su "boundary". Cualquier otro cuerpo se manda como JSON.
+  const isForm = body instanceof FormData
+  const headers = authHeaders(anonymous)
+  if (body !== undefined && !isForm) {
     headers.set('Content-Type', 'application/json')
-  }
-  if (!anonymous) {
-    const token = getToken()
-    if (token !== null) {
-      headers.set('Authorization', `Bearer ${token}`)
-    }
   }
 
   const response = await fetch(`${BASE_URL}${path}`, {
     method,
     headers,
-    body: body === undefined ? undefined : JSON.stringify(body),
+    body: body === undefined ? undefined : isForm ? body : JSON.stringify(body),
     signal,
   })
 
@@ -79,6 +76,29 @@ export async function apiFetch<T>(path: string, options: RequestOptions = {}): P
   }
 
   return (await response.json()) as T
+}
+
+/**
+ * Descarga un binario protegido (una foto). Un <img src> no puede mandar el token, asi que
+ * se pide con fetch y se muestra a partir del Blob.
+ */
+export async function apiFetchBlob(path: string, signal?: AbortSignal): Promise<Blob> {
+  const response = await fetch(`${BASE_URL}${path}`, { headers: authHeaders(false), signal })
+  if (!response.ok) {
+    throw await toApiError(response)
+  }
+  return response.blob()
+}
+
+function authHeaders(anonymous: boolean): Headers {
+  const headers = new Headers()
+  if (!anonymous) {
+    const token = getToken()
+    if (token !== null) {
+      headers.set('Authorization', `Bearer ${token}`)
+    }
+  }
+  return headers
 }
 
 async function toApiError(response: Response): Promise<ApiError> {

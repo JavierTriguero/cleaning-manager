@@ -213,8 +213,13 @@ function DiaCard({ dia, partes, onOpen, onNew }: DiaCardProps) {
                 <span className="col-start-2 sm:col-start-auto">
                   {parte.empleado?.nombre ?? <span className="text-amber-700 dark:text-amber-400">Sin asignar</span>}
                 </span>
-                <span className="col-start-2 sm:col-start-auto">
+                <span className="col-start-2 flex items-center gap-1 sm:col-start-auto">
                   <EstadoParteBadge estado={parte.estado} />
+                  {parte.fotos.length > 0 && (
+                    <span title={`${parte.fotos.length} fotos`} aria-label={`${parte.fotos.length} fotos`}>
+                      📷
+                    </span>
+                  )}
                 </span>
               </button>
             </li>

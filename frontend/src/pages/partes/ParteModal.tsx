@@ -6,6 +6,7 @@ import { partesApi } from '@/api/resources'
 import { ESTADOS_PARTE, type EstadoParte, type Parte, type ParteInput } from '@/api/types'
 import { ErrorBanner } from '@/components/Feedback'
 import { SelectField, TextAreaField } from '@/components/Fields'
+import { FotosGrid } from '@/components/Fotos'
 import { Modal } from '@/components/Modal'
 import { ClienteSelect, EmpleadoSelect } from '@/components/Selects'
 import { TextField } from '@/components/TextField'
@@ -177,6 +178,12 @@ export function ParteModal({ parte, fecha, onClose }: ParteModalProps) {
                 onChange={(e) => set('incidencia', e.target.value)}
               />
             </div>
+            {parte.fotos.length > 0 && (
+              <div className="sm:col-span-3">
+                <p className={`${ui.label} mb-1.5`}>Fotos del operario</p>
+                <FotosGrid ids={parte.fotos} />
+              </div>
+            )}
           </fieldset>
         )}
 

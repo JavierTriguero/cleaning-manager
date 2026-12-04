@@ -31,3 +31,13 @@ export function AdminRoute() {
   const { isAdmin } = useAuth()
   return isAdmin ? <Outlet /> : <Navigate to="/mi-jornada" replace />
 }
+
+/**
+ * Pantallas del operario. La oficina no tiene partes propios (la API responde 403), asi
+ * que un administrador que llegue aqui, por ejemplo al iniciar sesion en un navegador
+ * donde antes estaba un operario, va a su pantalla de inicio.
+ */
+export function OperarioRoute() {
+  const { user } = useAuth()
+  return user?.roles.includes('OPERARIO') ? <Outlet /> : <Navigate to="/" replace />
+}

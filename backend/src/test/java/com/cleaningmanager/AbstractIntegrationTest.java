@@ -75,7 +75,7 @@ public abstract class AbstractIntegrationTest {
     @BeforeEach
     void resetDatabase() throws Exception {
         jdbcTemplate.execute("""
-                truncate table partes, contrato_lineas, contratos, presupuesto_lineas, presupuestos,
+                truncate table parte_fotos, partes, contrato_lineas, contratos, presupuesto_lineas, presupuestos,
                                llaves, clientes, empleados, user_roles, users restart identity cascade
                 """);
         userRepository.save(new User("admin", passwordEncoder.encode(ADMIN_PASSWORD), "Oficina", Role.ADMIN));

@@ -28,6 +28,12 @@ spring:
   jackson:
     default-property-inclusion: non_null
 
+  # Las fotos llegan ya reducidas desde el movil; el limite es solo una red de seguridad.
+  servlet:
+    multipart:
+      max-file-size: 6MB
+      max-request-size: 7MB
+
 server:
   port: ${SERVER_PORT:8080}
   error:

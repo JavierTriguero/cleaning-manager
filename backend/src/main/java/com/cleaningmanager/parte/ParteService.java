@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.Map;
 
 @Service
 @Transactional(readOnly = true)
@@ -25,13 +26,16 @@ public class ParteService {
     private final ParteRepository parteRepository;
     private final ClienteService clienteService;
     private final EmpleadoRepository empleadoRepository;
+    private final FotoService fotoService;
 
     public ParteService(ParteRepository parteRepository,
                         ClienteService clienteService,
-                        EmpleadoRepository empleadoRepository) {
+                        EmpleadoRepository empleadoRepository,
+                        FotoService fotoService) {
         this.parteRepository = parteRepository;
         this.clienteService = clienteService;
         this.empleadoRepository = empleadoRepository;
+        this.fotoService = fotoService;
     }
 
     public List<ParteResponse> search(LocalDate desde, LocalDate hasta, Long clienteId, Long empleadoId,
@@ -39,13 +43,15 @@ public class ParteService {
         if (hasta.isBefore(desde) || ChronoUnit.DAYS.between(desde, hasta) >= MAX_DIAS_CONSULTA) {
             throw new BusinessRuleException("El rango de fechas no es valido (maximo " + MAX_DIAS_CONSULTA + " dias)");
         }
-        return parteRepository.search(desde, hasta, clienteId, empleadoId, estado).stream()
-                .map(ParteResponse::from)
+        List<Parte> partes = parteRepository.search(desde, hasta, clienteId, empleadoId, estado);
+        Map<Long, List<Long>> fotos = fotoService.fotosPorParte(partes.stream().map(Parte::getId).toList());
+        return partes.stream()
+                .map(p -> ParteResponse.from(p, fotos.getOrDefault(p.getId(), List.of())))
                 .toList();
     }
 
     public ParteResponse get(Long id) {
-        return ParteResponse.from(require(id));
+        return conFotos(require(id));
     }
 
     @Transactional
@@ -53,7 +59,7 @@ public class ParteService {
         Parte parte = Parte.puntual(request.fecha(), clienteService.require(request.clienteId()),
                 request.descripcion().trim());
         applyPlanificacion(parte, request);
-        return ParteResponse.from(parteRepository.save(parte));
+        return conFotos(parteRepository.save(parte));
     }
 
     @Transactional
@@ -67,7 +73,7 @@ public class ParteService {
                 request.estado() == null ? parte.getEstado() : request.estado(),
                 request.horaInicioReal(), request.horaFinReal(),
                 Texts.trimToNull(request.trabajosRealizados()), Texts.trimToNull(request.incidencia()));
-        return ParteResponse.from(parteRepository.saveAndFlush(parte));
+        return conFotos(parteRepository.saveAndFlush(parte));
     }
 
     /**
@@ -81,6 +87,10 @@ public class ParteService {
             throw new BusinessRuleException("Solo se pueden borrar partes pendientes o cancelados");
         }
         parteRepository.delete(parte);
+    }
+
+    private ParteResponse conFotos(Parte parte) {
+        return ParteResponse.from(parte, fotoService.fotosPorParte(List.of(parte.getId())).getOrDefault(parte.getId(), List.of()));
     }
 
     private void applyPlanificacion(Parte parte, ParteRequest request) {

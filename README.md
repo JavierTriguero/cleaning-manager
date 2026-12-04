@@ -22,10 +22,27 @@ el personal de limpieza (operarios) desde el móvil.
 La comunicación con el personal es por WhatsApp y teléfono, no por correo: todos los
 teléfonos de la aplicación llevan enlace directo a WhatsApp y a llamada.
 
+## Qué hace (fase 2: el operario, desde el móvil)
+
+Al entrar, el operario va directo a **Mi jornada**. No ve la oficina ni los datos de facturación.
+
+- **Sus partes del día**, con navegación a los días cercanos (una semana atrás y otra adelante).
+  Cada tarjeta muestra la dirección con enlace a Google Maps, las instrucciones de acceso y si el
+  sitio tiene alarma.
+- **Empezar y terminar**: al empezar se guarda la hora de entrada. Al terminar se marca lo
+  realizado (zaguán, escalera completa, terraza...). Si se olvidó de pulsar "Empezar", puede
+  indicar la hora de entrada al terminar.
+- **Incidencias** con descripción y hasta 5 fotos por parte. Las fotos se reducen en el móvil
+  antes de subirlas. El servidor solo acepta JPEG, PNG o WebP de verdad: comprueba el contenido
+  del fichero, no su nombre. La oficina las ve en el detalle del parte.
+- **Mis llaves**: qué llaves, mandos y tarjetas tiene ahora mismo.
+- Un operario solo ve y toca sus propios partes y fotos.
+- Se puede añadir a la pantalla de inicio del móvil como si fuera una app.
+
 ### Próximas fases
 
 1. ~~Oficina: clientes, personal, presupuestos, contratos y partes.~~
-2. **Vista del operario (móvil)**: sus partes del día, fichar la entrada y la salida, marcar lo realizado y reportar incidencias con foto.
+2. ~~Vista del operario (móvil): sus partes del día, fichar la entrada y la salida, marcar lo realizado y reportar incidencias con foto.~~
 3. **Turnos y ausencias**: vacaciones y bajas, con aviso si se asigna un parte a alguien que no está.
 4. **Facturación**: facturas a mes vencido a partir de los contratos, al administrador o al presidente, y remesa SEPA.
 5. **Almacén y vehículos**: stock de productos con mínimo, material y EPIs entregados, y revisiones e ITV de la flota.
@@ -57,8 +74,8 @@ cd frontend && npm run lint && npm run build
 
 Los tests de integración levantan un PostgreSQL real con Testcontainers y cubren las
 reglas de negocio: el CIF único y normalizado, el ciclo del presupuesto, que generar los
-partes no los duplique ni recree los cancelados, cómo se replanifica al editar un contrato
-y los permisos de cada rol.
+partes no los duplique ni recree los cancelados, cómo se replanifica al editar un contrato,
+el ciclo del parte desde el móvil, la validación de las fotos y los permisos de cada rol.
 
 ## Organización del código
 
@@ -69,7 +86,8 @@ backend/src/main/java/com/cleaningmanager/
   empleado               personal y su cuenta de acceso
   trabajo                línea de trabajo recurrente, compartida por presupuestos y contratos
   presupuesto, contrato  el ciclo presupuesto → contrato
-  parte                  partes de trabajo y el planificador que los genera
+  parte                  partes de trabajo, sus fotos y el planificador que los genera
+  jornada                la API del operario: sus partes, fichar, incidencias y llaves
   common, config         errores, numeración (P-2026-001), reloj y seguridad
 
 frontend/src/

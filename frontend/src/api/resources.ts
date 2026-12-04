@@ -2,7 +2,7 @@
  * Llamadas a la API agrupadas por recurso. Son funciones finas sobre `apiFetch`: toda la
  * logica de errores y token esta en el cliente, y la de cache en React Query.
  */
-import { apiFetch } from './client'
+import { apiFetch, apiFetchBlob } from './client'
 import type {
   AccesoInput,
   AceptarPresupuestoInput,
@@ -15,8 +15,10 @@ import type {
   EmpleadoInput,
   EstadoContrato,
   EstadoPresupuesto,
+  FinalizarInput,
   Llave,
   LlaveInput,
+  MiParte,
   Parte,
   ParteFilters,
   ParteInput,
@@ -100,4 +102,23 @@ export const partesApi = {
   remove: (id: number) => apiFetch<void>(`/partes/${id}`, { method: 'DELETE' }),
   generar: (desde: string, hasta: string) =>
     apiFetch<{ creados: number }>('/partes/generacion', { method: 'POST', body: { desde, hasta } }),
+}
+
+export const jornadaApi = {
+  partes: (fecha: string) => apiFetch<MiParte[]>(`/mi-jornada/partes${query({ fecha })}`),
+  llaves: () => apiFetch<Llave[]>('/mi-jornada/llaves'),
+  iniciar: (id: number) => apiFetch<MiParte>(`/mi-jornada/partes/${id}/inicio`, { method: 'POST' }),
+  finalizar: (id: number, input: FinalizarInput) =>
+    apiFetch<MiParte>(`/mi-jornada/partes/${id}/fin`, { method: 'POST', body: input }),
+  incidencia: (id: number, descripcion: string) =>
+    apiFetch<MiParte>(`/mi-jornada/partes/${id}/incidencia`, { method: 'POST', body: { descripcion } }),
+}
+
+export const fotosApi = {
+  subir: (parteId: number, foto: Blob) => {
+    const form = new FormData()
+    form.append('foto', foto, 'foto.jpg')
+    return apiFetch<{ id: number }>(`/partes/${parteId}/fotos`, { method: 'POST', body: form })
+  },
+  descargar: (id: number, signal?: AbortSignal) => apiFetchBlob(`/fotos/${id}`, signal),
 }

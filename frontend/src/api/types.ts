@@ -251,6 +251,8 @@ export interface Parte {
   horaFinReal?: string
   trabajosRealizados?: string
   incidencia?: string
+  /** Ids de las fotos adjuntas. */
+  fotos: number[]
 }
 
 export interface ParteInput {
@@ -273,4 +275,36 @@ export interface ParteFilters {
   clienteId?: number
   empleadoId?: number
   estado?: EstadoParte
+}
+
+// --- Jornada del operario -------------------------------------------------------------------
+
+/** Un parte visto por el operario: con el acceso al sitio y sin datos de oficina. */
+export interface MiParte {
+  id: number
+  fecha: string
+  descripcion: string
+  horaPrevista?: string
+  duracionMinutos?: number
+  estado: EstadoParte
+  horaInicioReal?: string
+  horaFinReal?: string
+  trabajosRealizados?: string
+  incidencia?: string
+  fotos: number[]
+  sitio: {
+    clienteId: number
+    nombre: string
+    direccion: string
+    codigoPostal?: string
+    poblacion: string
+    instruccionesAcceso?: string
+    tieneAlarma: boolean
+  }
+}
+
+export interface FinalizarInput {
+  trabajosRealizados: string | null
+  /** Solo si olvido pulsar "Empezar". */
+  horaInicio: string | null
 }
